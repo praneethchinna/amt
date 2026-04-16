@@ -1,0 +1,20 @@
+# Environment variables
+.env
+*.env
+.env.*
+
+# OS generated files
+.DS_Store
+
+# Go / Build generated files
+api-gateway/server
+auth-service/server
+/main
+
+# IDEs
+.idea/
+.vscode/
+
+# Ignore uploads directory contents in the auth service
+auth-service/uploads/*
+!auth-service/uploads/.gitkeep

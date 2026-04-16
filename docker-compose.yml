@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: amt-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: amt
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    container_name: amt-auth-service
+    restart: always
+    depends_on:
+      - postgres
+    # Load env from your local environment file
+    env_file:
+      - ./auth-service/.env
+    environment:
+      # Override the DB_HOST to point to the docker container
+      - DB_HOST=postgres
+    ports:
+      - "8081:8081"
+    volumes:
+      - auth_uploads:/app/uploads
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: amt-api-gateway
+    restart: always
+    depends_on:
+      - auth-service
+    # Load env from your local environment file
+    env_file:
+      - ./api-gateway/.env
+    environment:
+      # Override the URL to point to the docker container via docker internal DNS
+      - AUTH_SERVICE_URL=http://auth-service:8081
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgres_data:
+  auth_uploads:
